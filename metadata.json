@@ -1,0 +1,8 @@
+{
+  "name": "Funny Chobi",
+  "description": "Funny drawings. Original pictures. Endless smiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
