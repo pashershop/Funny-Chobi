@@ -7,4 +7,6 @@ coverage/
 !.env.example
 .data/
 public/uploads/
+out/
+.cf-ssr-backup/
 

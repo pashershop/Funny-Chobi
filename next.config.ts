@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+const isCloudflareStatic = process.env.CLOUDFLARE_STATIC_EXPORT === '1';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   eslint: {
@@ -10,6 +12,7 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ['node:sqlite'],
   images: {
+    unoptimized: isCloudflareStatic,
     remotePatterns: [
       {
         protocol: 'https',
@@ -25,7 +28,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'standalone',
+  output: isCloudflareStatic ? 'export' : 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, { dev }) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

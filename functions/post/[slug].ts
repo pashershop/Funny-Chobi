@@ -16,8 +16,9 @@ export const onRequestGet: PagesFunction = async (context) => {
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
   const siteUrl = resolveWorkerSiteUrl(env, request);
 
-  const response = await context.next();
-  if (!slug || !env.DB) return response;
+  if (!slug || !env.DB) {
+    return context.next();
+  }
 
   const post = await env.DB.prepare(
     `SELECT title, slug, caption, alt_text, image_url, width, height, published_at, created_at
@@ -38,7 +39,20 @@ export const onRequestGet: PagesFunction = async (context) => {
       created_at: string;
     }>();
 
-  if (!post) return response;
+  if (!post) {
+    if (env.ASSETS) {
+      const notFoundRes = await env.ASSETS.fetch(new URL('/404.html', request.url).toString());
+      return new Response(notFoundRes.body, {
+        status: 404,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+    return new Response('Not found', { status: 404 });
+  }
+
+  const baseResponse = env.ASSETS
+    ? await env.ASSETS.fetch(new URL('/post.html', request.url).toString())
+    : await context.next();
 
   const settings = await env.DB.prepare('SELECT site_name FROM site_settings WHERE id = 1').first<{
     site_name: string;
@@ -80,7 +94,7 @@ export const onRequestGet: PagesFunction = async (context) => {
     <meta name="twitter:image" content="${safeImage}" />
   `;
 
-  const html = await response.text();
+  const html = await baseResponse.text();
   const cleaned = html
     .replace(/<title>[\s\S]*?<\/title>/i, '')
     .replace(/<meta[^>]+name=["']description["'][^>]*>/gi, '')
@@ -89,10 +103,10 @@ export const onRequestGet: PagesFunction = async (context) => {
     .replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, '');
 
   const injected = cleaned.replace('</head>', `${metaBlock}\n</head>`);
-  const headers = new Headers(response.headers);
+  const headers = new Headers(baseResponse.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
   return new Response(injected, {
-    status: response.status,
+    status: 200,
     headers,
   });
 };

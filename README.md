@@ -65,15 +65,15 @@ In local preview without Cloudflare D1 or Cloudinary credentials, the app automa
 
 ## 3. Deploying to Cloudflare Pages
 
-1. Install the Cloudflare Next-on-Pages adapter if deploying SSR routes via `@cloudflare/next-on-pages`, or build your Pages output:
+1. Build the static frontend bundle (`out/`) for Cloudflare Pages Functions:
    ```bash
-   npx @cloudflare/next-on-pages
+   npm run build:cloudflare
    ```
 2. Deploy to Cloudflare Pages with `functions/` and D1 bound:
    ```bash
-   npx wrangler pages deploy .vercel/output/static --project-name=funny-chobi
+   npx wrangler pages deploy out --project-name=funny-chobi
    ```
-   *(Or connect your Git repository in the Cloudflare Pages dashboard, set the build command to `npx @cloudflare/next-on-pages`, build output directory to `.vercel/output/static`, and bind your `DB` D1 database under **Settings → Functions → D1 database bindings**.)*
+   *(Or connect your Git repository in the Cloudflare Pages dashboard, set **Build command** to `npm run build:cloudflare`, **Build output directory** to `out` (also configured in `wrangler.jsonc`), and bind your `DB` D1 database under **Settings → Functions → D1 database bindings**.)*
 3. Configure your secrets in Cloudflare Pages (**Settings → Environment variables → Production**):
    - `SITE_URL` = `https://funny-chobi.pages.dev` (your assigned Pages subdomain)
    - `ADMIN_SETUP_SECRET` = strong random passphrase

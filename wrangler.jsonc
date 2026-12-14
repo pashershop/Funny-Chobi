@@ -3,7 +3,7 @@
   "name": "funny-chobi",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": ".vercel/output/static",
+  "pages_build_output_dir": "out",
   "vars": {
     "SITE_URL": "https://funny-chobi.pages.dev"
   },
